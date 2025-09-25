@@ -1,0 +1,29 @@
+Settings	-> Calls	->Blocked Numbers
+				
+				->Call Recording	->Record Calls (On/Off)
+							-> Audio Call -> Auto record (On/Off)
+									 Manage calls (All/Selected only/Except contacts/Unknown Number only)<--if auto record enabled
+									 File format(MP3/AAC/WAV)
+									 Auto delete(On/Off)
+									
+
+
+							-> Video Call -> Auto record (On/Off)
+									 Manage calls (All/Selected only/Except contacts/Unknown Number only)<--if auto record enabled
+									 File format(MP4/HEVC/WMV)
+									 Quality(low/medium/high)
+									 Auto delete(On/Off)
+				
+
+
+
+
+
+
+
+
+				->Quick Responses
+				->Sounds and Vibration  -> Ringtones
+							-> Contact Ringtone
+							-> Vibrate while call ringing (On/Off)
+			

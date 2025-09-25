@@ -1,0 +1,506 @@
+// User.java
+package com.elearning.user;
+
+import javax.persistence.*;
+import java.util.List;
+
+@Entity
+public class User {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    private String username;
+    private String password;
+    private String email;
+    private String role; // "learner" or "administrator"
+    
+    @OneToMany(mappedBy = "user")
+    private List<CourseProgress> courseProgress;
+
+    // ... getters and setters
+}
+
+// Course.java
+package com.elearning.course;
+
+import javax.persistence.*;
+import java.util.List;
+
+@Entity
+public class Course {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    private String title;
+    private String description;
+    // ... other course details
+
+    @OneToMany(mappedBy = "course")
+    private List<CourseProgress> courseProgress;
+
+    // ... getters and setters
+}
+
+// CourseProgress.java
+package com.elearning.course;
+
+import com.elearning.user.User;
+
+import javax.persistence.*;
+import java.util.Date;
+
+@Entity
+public class CourseProgress {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne
+    @JoinColumn(name = "user_id")
+    private User user;
+
+    @ManyToOne
+    @JoinColumn(name = "course_id")
+    private Course course;
+
+    private double progress; // e.g., percentage completed
+    private Date lastAccessed;
+
+    // ... getters and setters
+}
+
+// Certificate.java
+package com.elearning.blockchain;
+
+import com.elearning.user.User;
+import com.elearning.course.Course;
+
+import javax.persistence.*;
+import java.util.Date;
+
+@Entity
+public class Certificate {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne
+    @JoinColumn(name = "user_id")
+    private User user;
+
+    @ManyToOne
+    @JoinColumn(name = "course_id")
+    private Course course;
+
+    private String certificateId; // Unique ID (hash from Blockchain)
+    private Date issueDate;
+
+    // ... getters and setters
+}
+-------------------------------------------------------------------------------------------------database tables(entity classes)-----------------------------------------------
+
+// UserRepository.java
+package com.elearning.repository;
+
+import com.elearning.user.User;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+@Repository
+public interface UserRepository extends JpaRepository<User, Long> {
+    User findByUsername(String username);
+}
+
+// CourseRepository.java
+package com.elearning.repository;
+
+import com.elearning.course.Course;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+@Repository
+public interface CourseRepository extends JpaRepository<Course, Long> {
+}
+
+//CourseProgressRepository.java
+package com.elearning.repository;
+
+import com.elearning.course.CourseProgress;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+@Repository
+public interface CourseProgressRepository extends JpaRepository<CourseProgress, Long> {
+    CourseProgress findByUserAndCourse(Long userId, Long courseId);
+}
+
+// CertificateRepository.java
+package com.elearning.blockchain;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+@Repository
+public interface CertificateRepository extends JpaRepository<Certificate, Long> {
+    Certificate findByCertificateId(String certificateId);
+}
+
+---------------------------------handles databse interactions(repositories)------------------------------------------------------------------------------------------
+
+// UserService.java
+package com.elearning.user;
+
+import com.elearning.repository.UserRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+public class UserService {
+
+    @Autowired
+    private UserRepository userRepository;
+
+    public User getUserById(Long id) {
+        return userRepository.findById(id).orElse(null);
+    }
+
+    public User createUser(User user) {
+        return userRepository.save(user);
+    }
+
+    public User getUserByUsername(String username){
+        return userRepository.findByUsername(username);
+    }
+
+    public List<User> getAllUsers() {
+        return userRepository.findAll();
+    }
+    // ... other user-related methods (e.g., update, delete)
+}
+
+// CourseService.java
+package com.elearning.course;
+
+import com.elearning.repository.CourseRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+public class CourseService {
+
+    @Autowired
+    private CourseRepository courseRepository;
+
+    public Course getCourseById(Long id) {
+        return courseRepository.findById(id).orElse(null);
+    }
+
+    public Course createCourse(Course course) {
+        return courseRepository.save(course);
+    }
+
+    public List<Course> getAllCourses() {
+        return courseRepository.findAll();
+    }
+
+    // ... other course-related methods
+}
+
+// CourseProgressService.java
+package com.elearning.course;
+
+import com.elearning.repository.CourseProgressRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+public class CourseProgressService {
+
+    @Autowired
+    private CourseProgressRepository courseProgressRepository;
+
+    public CourseProgress getCourseProgress(Long userId, Long courseId) {
+        return courseProgressRepository.findByUserAndCourse(userId, courseId);
+    }
+
+    public CourseProgress saveCourseProgress(CourseProgress progress) {
+        return courseProgressRepository.save(progress);
+    }
+    public List<CourseProgress> getAllCourseProgress() {
+        return courseProgressRepository.findAll();
+    }
+
+    // ... other course progress methods
+}
+
+// AIService.java (Placeholder)
+package com.elearning.ai;
+
+import org.springframework.stereotype.Service;
+
+@Service
+public class AIService {
+    // Implement AI-driven personalization logic here
+    // - User profiling
+    // - Course recommendations
+    // - Adaptive learning
+    public void analyzeUserdata(){
+        //...implementation
+    }
+
+    public List<Course> recommendCourses(Long userId) {
+        // ... AI logic to recommend courses
+        return null; // Replace with actual implementation
+    }
+
+    // ... other AI methods
+}
+
+// BlockchainService.java (Placeholder)
+package com.elearning.blockchain;
+
+import org.springframework.stereotype.Service;
+
+@Service
+public class BlockchainService {
+    // Implement Blockchain integration here
+    // - Generating tamper-proof certificates
+    // - Verifying certificates
+    // - Storing data securely on the blockchain
+    public String generateCertificate(Certificate certificate){
+        //...implementation
+        return null;
+    }
+
+    public boolean verifyCertificate(String certificateId){
+        //...implementation
+        return false;
+    }
+    // ... other Blockchain methods
+}
+
+------------------------------------------------------business logic(service classes)-------------------------------
+
+// UserController.java
+package com.elearning.controller;
+
+import com.elearning.user.User;
+import com.elearning.user.UserService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/users")
+public class UserController {
+
+    @Autowired
+    private UserService userService;
+
+    @GetMapping("/{id}")
+    public ResponseEntity<User> getUser(@PathVariable Long id) {
+        User user = userService.getUserById(id);
+        if (user != null) {
+            return new ResponseEntity<>(user, HttpStatus.OK);
+        } else {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+    }
+
+    @PostMapping
+    public ResponseEntity<User> createUser(@RequestBody User user) {
+        User createdUser = userService.createUser(user);
+        return new ResponseEntity<>(createdUser, HttpStatus.CREATED);
+    }
+
+    @GetMapping
+    public ResponseEntity<List<User>> getAllUsers() {
+        List<User> users = userService.getAllUsers();
+        return new ResponseEntity<>(users, HttpStatus.OK);
+    }
+    // ... other user endpoints (e.g., update, delete)
+}
+
+// CourseController.java
+package com.elearning.controller;
+
+import com.elearning.course.Course;
+import com.elearning.course.CourseService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/courses")
+public class CourseController {
+
+    @Autowired
+    private CourseService courseService;
+
+    @GetMapping("/{id}")
+    public ResponseEntity<Course> getCourse(@PathVariable Long id) {
+        Course course = courseService.getCourseById(id);
+        if (course != null) {
+            return new ResponseEntity<>(course, HttpStatus.OK);
+        } else {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+    }
+
+    @PostMapping
+    public ResponseEntity<Course> createCourse(@RequestBody Course course) {
+        Course createdCourse = courseService.createCourse(course);
+        return new ResponseEntity<>(createdCourse, HttpStatus.CREATED);
+    }
+
+    @GetMapping
+    public ResponseEntity<List<Course>> getAllCourses() {
+        List<Course> courses = courseService.getAllCourses();
+        return new ResponseEntity<>(courses, HttpStatus.OK);
+    }
+
+    // ... other course endpoints
+}
+
+// CourseProgressController.java
+package com.elearning.controller;
+
+import com.elearning.course.CourseProgress;
+import com.elearning.course.CourseProgressService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/progress")
+public class CourseProgressController {
+
+    @Autowired
+    private CourseProgressService progressService;
+
+    @GetMapping("/{userId}/{courseId}")
+    public ResponseEntity<CourseProgress> getProgress(@PathVariable Long userId, @PathVariable Long courseId) {
+        CourseProgress progress = progressService.getCourseProgress(userId, courseId);
+        if (progress != null) {
+            return new ResponseEntity<>(progress, HttpStatus.OK);
+        } else {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+    }
+
+    @PostMapping
+    public ResponseEntity<CourseProgress> saveProgress(@RequestBody CourseProgress progress) {
+        CourseProgress savedProgress = progressService.saveCourseProgress(progress);
+        return new ResponseEntity<>(savedProgress, HttpStatus.OK);
+    }
+
+    @GetMapping
+    public ResponseEntity<List<CourseProgress>> getAllProgress() {
+        List<CourseProgress> progress = progressService.getAllCourseProgress();
+        return new ResponseEntity<>(progress, HttpStatus.OK);
+    }
+    // ... other progress endpoints
+}
+
+// AIController.java (Placeholder)
+package com.elearning.controller;
+
+import com.elearning.ai.AIService;
+import com.elearning.course.Course;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/ai")
+public class AIController {
+
+    @Autowired
+    private AIService aiService;
+
+    @GetMapping("/recommendations/{userId}")
+    public List<Course> getCourseRecommendations(@PathVariable Long userId) {
+        return aiService.recommendCourses(userId);
+    }
+
+    // ... other AI endpoints
+}
+
+// BlockchainController.java (Placeholder)
+package com.elearning.controller;
+
+import com.elearning.blockchain.BlockchainService;
+import com.elearning.blockchain.Certificate;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/blockchain")
+public class BlockchainController {
+
+    @Autowired
+    private BlockchainService blockchainService;
+
+    @PostMapping("/certificates")
+    public String generateCertificate(@RequestBody Certificate certificate) {
+        return blockchainService.generateCertificate(certificate);
+    }
+
+    @GetMapping("/certificates/{certificateId}")
+    public boolean verifyCertificate(@PathVariable String certificateId) {
+        return blockchainService.verifyCertificate(certificateId);
+    }
+
+    // ... other Blockchain endpoints
+}
+
+---------------------------------rest API endpoint (controller classes)-----------------------------------------
+// UserDTO.java
+package com.elearning.dto;
+
+import lombok.Data;
+
+@Data
+public class UserDTO {
+    private Long id;
+    private String username;
+    private String email;
+    private String role;
+
+    // Constructors, getters, and setters
+}
+
+------------------------------structure of data exchange(DTO exchage)-------------------------------------------------
+
+package com.elearning;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+public class ElearningApplication {
+
+    public static void main(String[] args) {
+        SpringApplication.run(ElearningApplication.class, args);
+    }
+}
+------------------------main class to run application(springboot)-------------------------------------------------
